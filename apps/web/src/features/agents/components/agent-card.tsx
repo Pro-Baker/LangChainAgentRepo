@@ -4,16 +4,32 @@ import { useState } from "react";
 import {
   Bot,
   Brain,
+  BrainCircuit,
   Cloud,
   Edit,
   MessageSquare,
   User,
+  Webhook,
   Wrench,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Agent } from "@/types/agent";
 import { EditAgentDialog } from "./create-edit-agent-dialogs/edit-agent-dialog";
+import { AgentGraphVisualization } from "@/features/agent-graph-visualization";
 import _ from "lodash";
 import NextLink from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +45,7 @@ import { isUserCreatedDefaultAssistant } from "@/lib/agent-utils";
 function SupportedConfigBadge({
   type,
 }: {
-  type: "rag" | "tools" | "supervisor";
+  type: "rag" | "tools" | "supervisor" | "deep_agent" | "triggers";
 }) {
   return (
     <TooltipProvider>
@@ -53,6 +69,18 @@ function SupportedConfigBadge({
               Supervisor
             </Badge>
           )}
+          {type === "deep_agent" && (
+            <Badge variant="secondary">
+              <BrainCircuit />
+              Deep Agent
+            </Badge>
+          )}
+          {type === "triggers" && (
+            <Badge variant="secondary">
+              <Webhook />
+              Triggers
+            </Badge>
+          )}
         </TooltipTrigger>
         <TooltipContent>This agent supports {type}.</TooltipContent>
       </Tooltip>
@@ -73,6 +101,7 @@ export function AgentCard({ agent, showDeployment }: AgentCardProps) {
   );
 
   const isDefaultAgent = isUserCreatedDefaultAssistant(agent);
+  const hasConfigurable = Boolean(agent.config?.configurable);
 
   return (
     <>
@@ -130,6 +159,33 @@ export function AgentCard({ agent, showDeployment }: AgentCardProps) {
             ))}
           </div>
         </CardHeader>
+
+        {hasConfigurable && (
+          <CardContent className="pt-0 pb-2">
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                >
+                  <Bot className="mr-2 h-4 w-4" />
+                  View Graph
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="w-full min-w-[80vw]">
+                <DialogHeader>
+                  <DialogTitle>Agent Graph: {agent.name}</DialogTitle>
+                </DialogHeader>
+                <AgentGraphVisualization
+                  configurable={agent.config?.configurable || {}}
+                  name={agent.name}
+                />
+              </DialogContent>
+            </Dialog>
+          </CardContent>
+        )}
+
         <CardFooter className="mt-auto flex w-full justify-between pt-2">
           {!isDefaultAgent && (
             <Button
@@ -142,7 +198,7 @@ export function AgentCard({ agent, showDeployment }: AgentCardProps) {
             </Button>
           )}
           <NextLink
-            href={`/?agentId=${agent.assistant_id}&deploymentId=${agent.deploymentId}`}
+            href={`/chat?agentId=${agent.assistant_id}&deploymentId=${agent.deploymentId}`}
             className="ml-auto"
           >
             <Button size="sm">

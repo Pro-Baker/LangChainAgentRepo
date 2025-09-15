@@ -3,22 +3,25 @@
   "author": "LangChain",
   "private": true,
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
     "turbo:command": "turbo",
     "format": "turbo format",
+    "format:check": "turbo format:check",
     "lint": "turbo lint",
-    "lint:fix": "turbo lint:fix"
+    "lint:fix": "turbo lint:fix",
+    "clean": "turbo clean"
   },
   "devDependencies": {
     "turbo": "^2.5.0",
     "typescript": "^5"
   },
   "packageManager": "yarn@3.5.1",
-  "dependencies": {
-    "react-hook-form": "^7.56.3"
+  "resolutions": {
+    "nuqs": "^2.4.1"
   }
 }
